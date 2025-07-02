@@ -572,6 +572,8 @@ public class RibbitProgrammingScript : MonoBehaviour
         public bool Equals(VisitedItem other) => Time == other.Time && FrogX == other.FrogX && FrogY == other.FrogY;
         public override bool Equals(object obj) => obj is VisitedItem && Equals((VisitedItem) obj);
         public override int GetHashCode() => (Time * 47 + FrogX) * 47 + FrogY;
+
+        public override string ToString() => $"t={Time}, frog=({FrogX}, {FrogY})";
     }
 
     private IEnumerator TwitchHandleForcedSolve()
@@ -618,7 +620,7 @@ public class RibbitProgrammingScript : MonoBehaviour
                     queue.Clear();
                 }
 
-                foreach (var nextMove in new[] { Move.Idle, Move.Up, Move.Left, Move.Right, Move.Down })
+                foreach (var nextMove in new[] { Move.Up, Move.Idle, Move.Left, Move.Right, Move.Down })
                 {
                     if (nextMove == Move.Down && program.Count(m => m == Move.Down) >= allowedDowns)
                         continue;
@@ -633,8 +635,14 @@ public class RibbitProgrammingScript : MonoBehaviour
 
                     if (result.FrogLane != null)
                         for (var fractionalTime = 0; fractionalTime <= 4; fractionalTime++)
-                            if (doesFrogDie(program.Count + fractionalTime * .25f, result.FrogX, result.FrogLane.Value) != DeathResult.Survive)
+                        {
+                            // Move the frog forward along with the log/turtle it’s on
+                            var newFrogX = result.FrogX;
+                            if (result.FrogLane.Value >= 4)
+                                newFrogX = Math.Max(0, Math.Min(60, result.FrogX + (fractionalTime * .25f * _speeds[result.FrogLane.Value])));
+                            if (doesFrogDie(program.Count + fractionalTime * .25f, newFrogX, result.FrogLane.Value) != DeathResult.Survive)
                                 goto busted;
+                        }
 
                     queue.Enqueue(program.Select(move => "URDL-"[(int) move]).Join(""));
 
