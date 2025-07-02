@@ -378,6 +378,11 @@ Prefab:
       propertyPath: m_RootOrder
       value: 3
       objectReference: {fileID: 0}
+    - target: {fileID: 210904305818597482, guid: 3a65e9c3091521843b2e565ddba741be,
+        type: 2}
+      propertyPath: m_SortingLayer
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_ParentPrefab: {fileID: 100100000, guid: 3a65e9c3091521843b2e565ddba741be, type: 2}
   m_IsPrefabParent: 0
