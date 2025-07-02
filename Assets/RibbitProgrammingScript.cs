@@ -48,10 +48,10 @@ public class RibbitProgrammingScript : MonoBehaviour
     private const float _dpadTiltAngle = 4f;
     private static readonly Vector3[] _dpadTiltDirs = new Vector3[] { new Vector3(_dpadTiltAngle, 0, 0), new Vector3(0, 0, -_dpadTiltAngle), new Vector3(-_dpadTiltAngle, 0, 0), new Vector3(0, 0, _dpadTiltAngle) };
 
-    private readonly int[] _startingPositions = new int[8];
+    private int[] _startingPositions = new int[8];
     private int _lorryLane;
-    private readonly int[] _speeds = new int[8];
-    private readonly int[] _riverSizes = new int[4];
+    private int[] _speeds = new int[8];
+    private int[] _riverSizes = new int[4];
     private readonly List<Move> _program = new List<Move>();
     private bool _programRunning;
     private float _programStartTime;
@@ -82,27 +82,32 @@ public class RibbitProgrammingScript : MonoBehaviour
         ResetSel.OnInteract += ResetPress;
         ProgramDisplay.text = "";
 
-        for (var i = 0; i < 8; i++)
-            _startingPositions[i] = Rnd.Range(0, 7) * 10;
-        _lorryLane = Rnd.Range(0, 4);
+        /*
+    Lane 1: car; start position 60, speed -12
+    Lane 2: car; start position 60, speed -19
+    Lane 3: car; start position 30, speed 1
+    Lane 4: lorry; start position 50, speed -1
+    Lane 5: log of length 2; start position 30, speed 20
+    Lane 6: 4 turtles; start position 50, speed -1
+    Lane 7: log of length 3; start position 40, speed 23
+    Lane 8: 2 turtles; start position 30, speed -6
+*/
+        _startingPositions = new[] { 60, 60, 30, 50, 30, 50, 40, 30 };
+        _lorryLane = 3;
+        _riverSizes = new[] { 2, 4, 3, 2 };
+        _speeds = new[] { -12, -19, 1, -1, 20, -1, 23, -6 };
+
         Cars[_lorryLane].sprite = LorrySprite;
-        for (var i = 0; i < 4; i++)
-            _riverSizes[i] = Rnd.Range(2, 6);
 
         var skippedCarLane = (BombInfo.GetBatteryCount() + 3) % 4;
         var skippedRiverLane = (BombInfo.GetIndicators().Count() + 3) % 4;
-        _speeds[skippedCarLane] = 1;
-        _speeds[skippedRiverLane + 4] = 1;
         var sn = BombInfo.GetSerialNumber().Select(ch => ch >= 'A' && ch <= 'Z' ? ch - 'A' + 1 : ch == '0' ? 10 : ch - '0').ToArray();
-        for (var i = 0; i < 6; i++)
-            _speeds[i + (i >= skippedCarLane ? 1 : 0) + (i - 3 >= skippedRiverLane ? 1 : 0)] = sn[i];
-        for (var lane = 0; lane < 8; lane++)
-        {
-            var direction = -2 * (lane < 4 ? Rnd.Range(0, 2) : lane % 2) + 1;
-            _speeds[lane] *= direction;
-            if (lane < 4 && direction > 0)
-                setScaleX(Cars[lane].transform, -.095f);
-        }
+        for (var lane = 0; lane < 4; lane++)
+            setScaleX(Cars[lane].transform, -.095f);
+
+        //for (var lane = 0; lane < 8; lane++)
+        //    if (lane < 4)
+        //        setScaleX(Cars[lane].transform, -.095f*Math.Sign(_speeds[lane]));
 
         setupSprites(0);
 
